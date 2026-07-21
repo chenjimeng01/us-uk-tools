@@ -6,23 +6,23 @@ import { screenHolding, screenPortfolio } from '../lib/pfic.mjs';
 
 // --- ISA ---------------------------------------------------------------
 // £100k, 2% yield => £2,000 divs; 3% realised => £3,000 gains, higher band, US 15%.
-// UK: div tax = (2000-500)*0.3375 = 506.25; CGT = (3000-3000)*0.24 = 0 => UK 506.25
+// UK 2026/27: div tax = (2000-500)*0.3575 = 536.25; CGT = (3000-3000)*0.24 = 0 => UK 536.25
 // US: (2000+3000)*0.15 = 750. UK < US => full FTC absorbs UK, GIA total = 750 = ISA total.
 // Benefit = 0 -> ISA not recommended at this size.
 {
   const r = isaDecision({ balance: 100000, divYieldPct: 2, realisedGainPct: 3, ukBand: 'higher', usRate: 0.15 });
-  assert.ok(Math.abs(r.ukTax - 506.25) < 0.01, `ukTax ${r.ukTax}`);
+  assert.ok(Math.abs(r.ukTax - 536.25) < 0.01, `ukTax ${r.ukTax}`);
   assert.ok(Math.abs(r.usTax - 750) < 0.01);
   assert.ok(Math.abs(r.annualBenefit - 0) < 0.01);
   assert.equal(r.recommendISA, false);
   assert.ok(r.breakEvenBalance > 100000, 'break-even should exceed current balance');
 }
 // £500k same profile: divs 10k, gains 15k.
-// UK: (10000-500)*.3375=3206.25 + (15000-3000)*.24=2880 => 6086.25
-// US: 25000*.15=3750. Benefit = 6086.25-3750 = 2336.25.
+// UK 2026/27: (10000-500)*.3575=3396.25 + (15000-3000)*.24=2880 => 6276.25
+// US: 25000*.15=3750. Benefit = 6276.25-3750 = 2526.25.
 {
   const r = isaDecision({ balance: 500000, divYieldPct: 2, realisedGainPct: 3, ukBand: 'higher', usRate: 0.15 });
-  assert.ok(Math.abs(r.annualBenefit - 2336.25) < 0.01, `benefit ${r.annualBenefit}`);
+  assert.ok(Math.abs(r.annualBenefit - 2526.25) < 0.01, `benefit ${r.annualBenefit}`);
   assert.equal(r.recommendISA, true);
 }
 // US rate 0 (low income): benefit = full UK tax.
@@ -52,18 +52,18 @@ import { screenHolding, screenPortfolio } from '../lib/pfic.mjs';
 
 // --- FIG claim value ---------------------------------------------------
 // UK income 90k (higher band), foreign divs 12k, interest 4k, gains 30k.
-// Saved: 12000*.3375=4050 + 4000*.40=1600 + (30000-3000)*.24=6480 => 12130
+// Saved (2026/27): 12000*.3575=4290 + 4000*.40=1600 + (30000-3000)*.24=6480 => 12370
 // ANI = 106000 > 100k => PA taper: 12570 - 3000 = 9570; PA cost = 9570*.40=3828.
-// Net = 12130 - 3828 = 8302.
+// Net = 12370 - 3828 = 8542.
 {
   const r = figClaimValue({ ukIncome: 90000, foreignDividends: 12000, foreignInterest: 4000, foreignGains: 30000 });
-  assert.ok(Math.abs(r.ukTaxSavedByClaim - 12130) < 0.01, `saved ${r.ukTaxSavedByClaim}`);
+  assert.ok(Math.abs(r.ukTaxSavedByClaim - 12370) < 0.01, `saved ${r.ukTaxSavedByClaim}`);
   assert.ok(Math.abs(r.personalAllowanceLost - 9570) < 0.01, `pa ${r.personalAllowanceLost}`);
-  assert.ok(Math.abs(r.netBenefit - 8302) < 0.01, `net ${r.netBenefit}`);
+  assert.ok(Math.abs(r.netBenefit - 8542) < 0.01, `net ${r.netBenefit}`);
   assert.equal(r.recommendClaim, true);
 }
 // Small foreign income, modest UK income: claim not worth losing the PA.
-// ukIncome 40k (basic), divs 1000: saved = 1000*.0875=87.5; PA cost=12570*.20=2514 => net<0
+// ukIncome 40k (basic), divs 1000: saved = 1000*.1075=107.5; PA cost=12570*.20=2514 => net<0
 {
   const r = figClaimValue({ ukIncome: 40000, foreignDividends: 1000 });
   assert.equal(r.recommendClaim, false);
