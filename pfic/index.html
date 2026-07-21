@@ -68,7 +68,7 @@ $('go').onclick = () => {
     const [n,v,c,y] = [...tr.querySelectorAll('input')].map(i=>i.value);
     return { name:n||'(unnamed)', value:+v||0, cost:+c||0, yearsHeld:+y||1 };
   }).filter(h=>h.value>0);
-  const p = screenPortfolio(holdings, { filingJointly: $('joint').value==='true', usdPerGbp:+$('fx').value });
+  const p = screenPortfolio(holdings, { filingJointly: $('joint').value==='true', usdPerGbp:+$('fx').value || 1.27 });
   const t = p.totals, d = p.deMinimis;
   $('out').innerHTML = `<div class="card">
   <div class="verdict ${t.pficPenalty>1000?'bad':'ok'}"><strong>Indicative cost of exiting today: ~${fmt(t.estTotal)}</strong> on ${fmt(t.gain)} of gains —
