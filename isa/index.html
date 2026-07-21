@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should a US Citizen in the UK Use an ISA? — Calculator</title>
+<meta name="description" content="The IRS ignores the ISA wrapper. This calculator works out whether an ISA still saves you money as a US citizen in the UK, after US tax and foreign tax credits.">
+<style>
+:root{--navy:#12284b;--accent:#2f6fb3;--bg:#f6f8fa;--card:#fff;--line:#dfe5ec;--text:#1c2733;--muted:#5a6b7d;--green:#1e7a46;--green-bg:#e5f4ea;--amber:#8a6100;--amber-bg:#fdf3d9}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+header{background:var(--navy);color:#fff;padding:1.8rem 1rem}.wrap{max-width:860px;margin:0 auto;padding:0 1rem}
+header h1{margin:0 0 .3rem;font-size:1.45rem}header p{margin:0;color:#c7d3e4;font-size:.95rem}
+header a{color:#9fc0e8}main{padding:1.4rem 0 3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.2rem 1.4rem;margin-bottom:1rem}
+label{display:block;font-size:.85rem;color:var(--muted);margin:.7rem 0 .2rem}
+input,select{padding:.55rem .7rem;font-size:1rem;border:1px solid var(--line);border-radius:8px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.4rem 1rem}
+button{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:.6rem 1.3rem;font-size:1rem;cursor:pointer;margin-top:1rem}
+.verdict{border-left:5px solid;border-radius:6px;padding:1rem 1.2rem;margin:.6rem 0;font-size:1.05rem}
+.yes{border-color:var(--green);background:var(--green-bg)}.no{border-color:var(--amber);background:var(--amber-bg)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:.6rem 0}
+td{padding:.35rem .5rem;border-top:1px solid var(--line)}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.small{font-size:.83rem;color:var(--muted)}footer{color:var(--muted);font-size:.8rem;padding:0 0 2rem}
+h2{color:var(--navy);font-size:1.1rem;margin:0 0 .3rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Should a US citizen in the UK use an ISA?</h1>
+<p>The IRS ignores the ISA wrapper — everything inside is US-taxable. But in a taxable account, UK tax generates US foreign tax credits; in an ISA it doesn't. This calculator nets the two out. Part of the <a href="../">US/UK tools suite</a>.</p>
+</div></header>
+<main class="wrap">
+<div class="card">
+<h2>Your situation</h2>
+<div class="grid">
+<div><label>Amount invested / to invest (£)</label><input id="balance" type="number" value="250000"></div>
+<div><label>Expected dividend yield (%)</label><input id="divYield" type="number" step="0.1" value="2.0"></div>
+<div><label>Realised gains per year (%)</label><input id="gainPct" type="number" step="0.1" value="3.0"></div>
+<div><label>UK tax band</label><select id="ukBand"><option value="basic">Basic rate</option><option value="higher" selected>Higher rate</option><option value="additional">Additional rate</option></select></div>
+<div><label>US qualified dividend / LTCG rate</label><select id="usRate"><option value="0">0%</option><option value="0.15" selected>15%</option><option value="0.20">20%</option></select></div>
+<div><label>UK allowances used elsewhere?</label><select id="allowUsed"><option value="false" selected>No — available</option><option value="true">Yes — already used</option></select></div>
+</div>
+<button id="go">Calculate</button>
+</div>
+<div id="out"></div>
+<footer>Information only — not financial, tax or investment advice. Built for UK-resident US-connected investors; not directed at persons in the United States. Assumes US-compliant holdings (individual securities/cash) in both accounts; UK pooled funds are PFICs and excluded. UK figures 2025/26.</footer>
+</main>
+<script type="module">
+import { isaDecision } from '../lib/isa.mjs';
+const $ = id => document.getElementById(id);
+const fmt = n => '£' + Math.round(n).toLocaleString();
+function run(){
+  const r = isaDecision({
+    balance:+$('balance').value, divYieldPct:+$('divYield').value, realisedGainPct:+$('gainPct').value,
+    ukBand:$('ukBand').value, usRate:+$('usRate').value, allowancesUsedElsewhere:$('allowUsed').value==='true',
+  });
+  $('out').innerHTML = `<div class="card">
+  <div class="verdict ${r.recommendISA?'yes':'no'}">${r.recommendISA
+    ? `<strong>Yes — the ISA saves you ~${fmt(r.annualBenefit)}/year</strong> at this size and profile.`
+    : `<strong>Not yet — the ISA saves you nothing at this size.</strong> Below your allowances-and-credits break-even, the US tax bill is identical either way.`}
+  ${r.breakEvenBalance?`<div class="small" style="margin-top:.3rem">Break-even balance for your profile: <strong>${fmt(r.breakEvenBalance)}</strong>.</div>`:''}</div>
+  <table>
+  <tr><td>Expected dividends / realised gains</td><td>${fmt(r.divs)} / ${fmt(r.gains)}</td></tr>
+  <tr><td>UK tax in a taxable account (GIA)</td><td>${fmt(r.ukTax)}</td></tr>
+  <tr><td>US tax on the same income</td><td>${fmt(r.usTax)}</td></tr>
+  <tr><td>Total tax — GIA (after foreign tax credit)</td><td>${fmt(r.giaTotal)}</td></tr>
+  <tr><td>Total tax — ISA (no credit available)</td><td>${fmt(r.isaTotal)}</td></tr>
+  <tr><td><strong>Annual ISA benefit</strong></td><td><strong>${fmt(r.annualBenefit)}</strong></td></tr>
+  </table>
+  <p class="small">${r.notes.join(' ')}</p>
+  <p class="small"><strong>Remember:</strong> ISA holdings for US persons are limited to individual securities and cash — US ETFs aren't currently ISA-purchasable, and UK funds are PFICs. This is a planning estimate; confirm with a US/UK adviser before acting.</p>
+  </div>`;
+}
+$('go').onclick = run; run();
+</script>
+</body>
+</html>
